@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Meta Quest standalone VR manifest for the OoT VR fork.
+
+  Mirror of the essential entries a native-OpenXR Quest app needs. Merge these into
+  the Ship of Harkinian fork's Android manifest (package name, versionCode, etc.
+  come from the fork). Scaffolding — see vr/README.md.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.oot.vr">
+
+    <!-- 6DOF head + controller tracking. -->
+    <uses-feature android:name="android.hardware.vr.headtracking"
+        android:required="true" android:version="1" />
+    <!-- Declare OpenXR usage (immersive). -->
+    <uses-feature android:name="org.khronos.openxr.system"
+        android:required="true" />
+    <uses-permission android:name="org.khronos.openxr.permission.OPENXR" />
+    <uses-permission android:name="org.khronos.openxr.permission.OPENXR_SYSTEM" />
+
+    <!-- Read the extracted oot.otr from app-scoped external files. -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+
+    <!-- Quest device support tiers (Quest 2 / 3 / Pro). -->
+    <application
+        android:allowBackup="false"
+        android:hasCode="true"
+        android:label="OoT VR">
+
+        <!-- Tell the Oculus runtime this is a VR app targeting all Quest HMDs. -->
+        <meta-data android:name="com.oculus.supportedDevices"
+            android:value="quest2|questpro|quest3" />
+        <meta-data android:name="com.samsung.android.vr.application.mode"
+            android:value="vr_only" />
+
+        <!--
+          NativeActivity entry. The fork provides libsoh.so (its native lib name)
+          as android.app.lib_name. libultraship creates the EGL/GLES context inside
+          it; ootvr's VR_Init binds the OpenXR session to that context.
+        -->
+        <activity
+            android:name="android.app.NativeActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="landscape"
+            android:configChanges="screenSize|screenLayout|orientation|keyboardHidden|keyboard|navigation|uiMode|density"
+            android:resizeableActivity="false">
+
+            <meta-data android:name="android.app.lib_name"
+                android:value="soh" />
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <!-- Modern Khronos immersive HMD category. -->
+                <category android:name="org.khronos.openxr.intent.category.IMMERSIVE_HMD" />
+                <!-- Legacy Oculus category for older store/loader paths. -->
+                <category android:name="com.oculus.intent.category.VR" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
